@@ -1,0 +1,42 @@
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.sw?
+
+# Editor
+*~
+.DS_Store
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+!gradle/wrapper/gradle-wrapper.jar
+!gradlew.bat
+
+# Package Files
+*.jar
+*.war
+*.ear
+
+# Log files
+*.log
+
+# Spring Boot
+HELP.md
+
+# Environment variables
+.env
+.env.*
+
+# Temporary files
+tmp/
+temp/
