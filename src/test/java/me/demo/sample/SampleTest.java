@@ -6,6 +6,7 @@
 package me.demo.sample;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import jakarta.persistence.EntityManager;
 import me.demo.Application;
@@ -16,6 +17,8 @@ import me.demo.repository.CatSimpleViewRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.*;
 import org.springframework.context.annotation.*;
@@ -23,13 +26,25 @@ import org.springframework.beans.factory.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
 import com.blazebit.persistence.integration.view.spring.EnableEntityViews;
 import com.blazebit.persistence.spring.data.repository.config.EnableBlazeRepositories;
+import com.blazebit.persistence.CriteriaBuilderFactory;
+import com.blazebit.persistence.CriteriaBuilder;
+import com.blazebit.persistence.view.EntityViewManager;
+import com.blazebit.persistence.view.EntityViewSetting;
 
 @SpringBootTest(classes = Application.class)
 @Transactional
 public class SampleTest {
 
+    private static final Logger log = LoggerFactory.getLogger(SampleTest.class);
+
     @Autowired
     protected EntityManager em;
+    
+    @Autowired
+    protected CriteriaBuilderFactory criteriaBuilderFactory;
+    
+    @Autowired
+    protected EntityViewManager entityViewManager;
 
     @BeforeEach
     public void init() {
@@ -81,6 +96,36 @@ public class SampleTest {
         final Iterable<CatSimpleView> listIterable = catSimpleViewRepository.findAll();
         final List<CatSimpleView> list = new ArrayList<>();
         listIterable.forEach(list::add);
+        list.forEach(view -> {
+            log.info("{}", view);
+        });
         Assertions.assertEquals(6, list.size());
+    }
+
+    @Test
+    public void fluentQueryTest() {
+        // 使用Blaze Persistence的流式API结合EntityView查询所有Cat记录
+        CriteriaBuilder<Cat> cb = criteriaBuilderFactory.create(em, Cat.class);
+        EntityViewSetting<CatSimpleView, CriteriaBuilder<CatSimpleView>> setting = EntityViewSetting.create(CatSimpleView.class);
+        CriteriaBuilder<CatSimpleView> cbView = entityViewManager.applySetting(setting, cb);
+        
+        List<CatSimpleView> cats = cbView
+                .orderByAsc("id")
+                .getResultList();
+        
+        Assertions.assertEquals(6, cats.size());
+        
+        // 验证数据正确性
+        List<String> catNames = cats.stream().map(CatSimpleView::getName).toList();
+        Assertions.assertTrue(catNames.contains("C1"));
+        Assertions.assertTrue(catNames.contains("C2"));
+        Assertions.assertTrue(catNames.contains("C3"));
+        Assertions.assertTrue(catNames.contains("C4"));
+        Assertions.assertTrue(catNames.contains("C5"));
+        Assertions.assertTrue(catNames.contains("C6"));
+        
+        cats.forEach(view -> {
+            log.info("Cat: {}", view);
+        });
     }
 }
