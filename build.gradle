@@ -27,6 +27,9 @@ dependencies {
     runtimeOnly 'com.blazebit:blaze-persistence-entity-view-impl-jakarta'
     annotationProcessor 'com.blazebit:blaze-persistence-entity-view-processor-jakarta'
 
+    // hibernate的静态元信息支持
+    annotationProcessor 'org.hibernate.orm:hibernate-processor'
+
     // spring data integration
     implementation 'com.blazebit:blaze-persistence-integration-spring-data-4.0'
     

@@ -6,7 +6,6 @@
 package me.demo.sample;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import jakarta.persistence.EntityManager;
 import me.demo.Application;
@@ -14,18 +13,15 @@ import me.demo.model.Cat;
 import me.demo.model.Person;
 import me.demo.view.CatSimpleView;
 import me.demo.repository.CatSimpleViewRepository;
+import me.demo.view.CatSimpleView_;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.*;
-import org.springframework.context.annotation.*;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
-import com.blazebit.persistence.integration.view.spring.EnableEntityViews;
-import com.blazebit.persistence.spring.data.repository.config.EnableBlazeRepositories;
 import com.blazebit.persistence.CriteriaBuilderFactory;
 import com.blazebit.persistence.CriteriaBuilder;
 import com.blazebit.persistence.view.EntityViewManager;
@@ -41,7 +37,7 @@ public class SampleTest {
     protected EntityManager em;
     
     @Autowired
-    protected CriteriaBuilderFactory criteriaBuilderFactory;
+    protected CriteriaBuilderFactory cbf;
     
     @Autowired
     protected EntityViewManager entityViewManager;
@@ -103,15 +99,16 @@ public class SampleTest {
     }
 
     @Test
-    public void fluentQueryTest() {
+    public void queryTest() {
         // 使用Blaze Persistence的流式API结合EntityView查询所有Cat记录
-        CriteriaBuilder<Cat> cb = criteriaBuilderFactory.create(em, Cat.class);
+        CriteriaBuilder<Cat> cb = cbf.create(em, Cat.class);
         EntityViewSetting<CatSimpleView, CriteriaBuilder<CatSimpleView>> setting = EntityViewSetting.create(CatSimpleView.class);
         CriteriaBuilder<CatSimpleView> cbView = entityViewManager.applySetting(setting, cb);
         
         List<CatSimpleView> cats = cbView
                 .orderByAsc("id")
                 .getResultList();
+        CatSimpleView_
         
         Assertions.assertEquals(6, cats.size());
         
